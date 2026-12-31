@@ -3,6 +3,7 @@
 #![allow(clippy::manual_let_else)]
 #![allow(clippy::match_wildcard_for_single_variants)]
 #![allow(clippy::uninlined_format_args)]
+#![allow(clippy::manual_assert)]
 
 #[derive(Debug)]
 enum Token {
@@ -40,16 +41,25 @@ fn tokenize(text: &str) -> Vec<Token> {
     tokens
 }
 
-fn parse_number(tokens: &mut Vec<Token>) -> Tree {
+fn parse_value(tokens: &mut Vec<Token>) -> Tree {
     let first = tokens.remove(0);
     match first {
         Token::Number(number) => Tree::Number(number),
+        Token::Symbol('(') => {
+            let tree = parse(tokens);
+            if matches!(tokens.first(), Some(Token::Symbol(')'))) {
+                tokens.remove(0);
+            } else {
+                panic!("Expected )!");
+            }
+            tree
+        },
         _ => panic!("I don't know that token"),
     }
 }
 
 fn parse_product(tokens: &mut Vec<Token>) -> Tree {
-    let mut tree = parse_number(tokens);
+    let mut tree = parse_value(tokens);
     while matches!(tokens.first(), Some(Token::Symbol('*' | '/'))) {
         let second = tokens.remove(0);
         let symbol = match second {
@@ -57,7 +67,7 @@ fn parse_product(tokens: &mut Vec<Token>) -> Tree {
             _ => panic!("I don't know that token"),
         };
 
-        let right = parse_number(tokens);
+        let right = parse_value(tokens);
 
         tree = Tree::Operation(Box::new(tree), symbol, Box::new(right));
     }
@@ -98,8 +108,11 @@ fn evaluate(tree: Tree) -> i32 {
 }
 
 fn main() {
-    let mut tokens = tokenize("1 + 2 * 3 - 8 / 4");
+    let mut input = String::new();
+    std::io::stdin().read_line(&mut input).unwrap();
+    let mut tokens = tokenize(&input);
     let tree = parse(&mut tokens);
+    if !tokens.is_empty() {panic!("I didn't expect this: {:?}", tokens);}
     println!("{:?}", tree);
     println!("{}", evaluate(tree));
 }
