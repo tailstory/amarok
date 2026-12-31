@@ -109,13 +109,18 @@ fn evaluate(tree: Tree) -> i32 {
 }
 
 fn main() {
-    let mut input = String::new();
-    std::io::stdin().read_line(&mut input).unwrap();
-    let mut tokens = tokenize(&input);
-    let tree = parse(&mut tokens);
-    if !tokens.is_empty() {
-        panic!("I didn't expect this: {:?}", tokens);
+    loop {
+        let mut input = String::new();
+        std::io::stdin().read_line(&mut input).unwrap();
+        if input.is_empty() {
+            break
+        }
+        let mut tokens = tokenize(&input);
+        let tree = parse(&mut tokens);
+        if !tokens.is_empty() {
+            panic!("I didn't expect this: {:?}", tokens);
+        }
+        println!("{:?}", tree);
+        println!("{}", evaluate(tree));
     }
-    println!("{:?}", tree);
-    println!("{}", evaluate(tree));
 }
