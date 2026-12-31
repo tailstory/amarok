@@ -52,8 +52,9 @@ fn parse_value(tokens: &mut Vec<Token>) -> Tree {
             } else {
                 panic!("Expected )!");
             }
+
             tree
-        },
+        }
         _ => panic!("I don't know that token"),
     }
 }
@@ -112,7 +113,9 @@ fn main() {
     std::io::stdin().read_line(&mut input).unwrap();
     let mut tokens = tokenize(&input);
     let tree = parse(&mut tokens);
-    if !tokens.is_empty() {panic!("I didn't expect this: {:?}", tokens);}
+    if !tokens.is_empty() {
+        panic!("I didn't expect this: {:?}", tokens);
+    }
     println!("{:?}", tree);
     println!("{}", evaluate(tree));
 }
